@@ -6,6 +6,7 @@
 	import * as Sidebar from '@openpost/ui/components/sidebar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import SidebarLeft from './sidebar-left.svelte';
+	import SuiteBar from './suite-bar.svelte';
 	import MobileBottomNav from './mobile-bottom-nav.svelte';
 	import NotificationBell from './notification-bell.svelte';
 	import MobileWorkspaceSwitcher from './mobile-workspace-switcher.svelte';
@@ -77,11 +78,12 @@
 >
 	{m.common_skip_to_content()}
 </a>
+<SuiteBar />
 <!-- Phones scroll the document so pull to refresh, tap to top and collapsing browser bars work;
 	from md up the shell keeps a fixed frame and the content scrolls inside it. -->
 <Sidebar.Provider
 	data-document-scroll
-	class="md:pt-[env(safe-area-inset-top)] max-md:h-auto max-md:min-h-svh"
+	class="md:pt-[env(safe-area-inset-top)] max-md:h-auto max-md:min-h-[calc(100svh-var(--suite-bar-height,0px))]"
 	style="--mobile-bottom-nav-height: 3.5rem; --mobile-bottom-nav-clearance: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom));"
 >
 	<SidebarLeft />
@@ -92,7 +94,7 @@
 	>
 		<div
 			data-keyboard-collapse
-			class="sticky top-0 z-30 flex min-h-12 shrink-0 items-center justify-between gap-3 border-b bg-background/96 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md md:hidden"
+			class="sticky top-[var(--suite-bar-height,0px)] z-30 flex min-h-12 shrink-0 items-center justify-between gap-3 border-b bg-background/96 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md md:hidden"
 		>
 			<MobileWorkspaceSwitcher />
 			<div class="flex shrink-0 items-center">

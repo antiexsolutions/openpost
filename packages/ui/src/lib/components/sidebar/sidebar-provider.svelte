@@ -42,7 +42,7 @@
 		data-slot="sidebar-wrapper"
 		style="--sidebar-width: var(--theme-sidebar-width, {SIDEBAR_WIDTH}); --sidebar-width-icon: {SIDEBAR_WIDTH_ICON}; {style}"
 		class={cn(
-			'group/sidebar-wrapper flex h-svh w-full has-data-[variant=inset]:bg-sidebar',
+			'group/sidebar-wrapper flex h-[calc(100svh-var(--suite-bar-height,0px))] w-full has-data-[variant=inset]:bg-sidebar',
 			className
 		)}
 		bind:this={ref}

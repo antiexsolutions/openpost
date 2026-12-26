@@ -189,6 +189,20 @@ Manual browsing, caption editing, preview, and rendering need no outside service
 
 The catalog comes from a pinned [Memegen source snapshot](https://github.com/jacebrowning/memegen). Its source links record provenance, not a license for every depicted work or character. Confirm that you can publish the template you choose. AI suggestions use the same OpenRouter privacy boundary as other configured AI features; keep the key empty if drafts must stay fully inside the instance.
 
+## Suite top bar
+
+Several separate apps that share one OIDC login can show the same bar on top, with links between them and one sign-out for all. The bar is off until `OPENPOST_SUITE_APPS` is set. OpenPost works the same without it.
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `OPENPOST_SUITE_APPS` | No | empty | JSON list of the apps, `[{"id":"openpost","name":"OpenPost","url":"https://posts.example.com"}]`. Use the same list in every app. |
+| `OPENPOST_SUITE_APP_ID` | No | `openpost` | The `id` of this instance in the list. |
+| `OPENPOST_SUITE_NAME` | No | empty | Name shown at the start of the bar. |
+| `OPENPOST_SUITE_LOGO_URL` | No | empty | Logo image shown before the name. |
+| `OPENPOST_SUITE_LOGOUT_URL` | No | empty | The login provider's sign-out address. It needs `OPENPOST_OIDC_CLIENT_ID`. When empty, the provider keeps its own session. |
+
+Add `<OPENPOST_APP_URL>/api/v1/suite/signout` to the allowed redirect addresses of the OIDC client. If a setting is not valid, the server logs the problem and starts without the bar.
+
 ## Update status
 
 When enabled in `selfhost` mode, the Instance settings page lets an instance admin compare the running version and build revision with the latest stable OpenPost release. The server checks the fixed public GitHub release endpoint only when an admin requests this page. It sends no hostname, account data, content, or credentials.

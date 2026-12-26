@@ -73,6 +73,18 @@
 		void loadInvitation();
 	});
 
+	// Another app of the suite sends people here with ?sso=1: go straight on to the
+	// shared login. Not after a failed attempt (?oidc_error=), which would loop.
+	$effect(() => {
+		const params = page.url.searchParams;
+		const [provider] = oidcProviders;
+		if (params.get('sso') !== '1' || params.has('oidc_error') || !provider) return;
+		const query = new URLSearchParams({ return_path: loginTarget() });
+		window.location.replace(
+			`/api/v1/auth/oidc/${encodeURIComponent(provider.id)}/start?${query}`
+		);
+	});
+
 	async function loadInvitation() {
 		const token = invitationTokenFromRedirect(page.url);
 		if (!token) return;
