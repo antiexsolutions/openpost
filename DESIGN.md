@@ -189,7 +189,7 @@ Organization themes are versioned visual documents. They may control semantic co
 
 **Character:** Manrope is friendly and softly rounded, matching the Converge mark. Other families may select an approved local type recipe, while the app-scale hierarchy and readable measure stay fixed. Monospace is a functional accent for identifiers, timestamps, counts, tokens, handles, and queue data; it is not a general "technical" costume.
 
-**Size floor:** `text-sm` (14px) is for controls and body; `text-xs` is 13px and the minimum outside editors. Editors set `data-density="editor"` and keep a 12px `text-xs`. Avoid arbitrary sizes under 13px outside editors. Use sentence case, not uppercase tracked labels.
+**Size floor:** `text-sm` (14px) is for controls and body; `text-xs` is 13px and the minimum outside editors. Dialogs, cards, popovers and menus use 14px body text (`--app-text-ui`). Editors set `data-density="editor"` and keep both at 12px. Avoid arbitrary sizes under 13px outside editors. Use sentence case, not uppercase tracked labels.
 
 ### Hierarchy
 
@@ -285,7 +285,7 @@ Native content sections sit directly on the canvas, separated by spacing or a ha
 
 Dither buttons ease their pixel gradient on hover, keyboard focus, and press. Chart inspection emphasizes the selected day while preserving solid value boundaries and readable series labels. Tooltips stay within the visible chart viewport and dismiss with Escape. Motion uses the shared theme timings and reduced-motion rules.
 
-The theme editor offers a coordinated Dither accent hue for both schemes, plus color pickers beside the CSS values for individual tokens. The hue control retains the palette's lightness, neutral surfaces, status colors, and distinct chart series. Color pickers preserve each token's existing opacity, and swatches display it. Edit opacity directly in the adjacent CSS value. Changes use the existing draft, undo, publish, and assignment flow. The Dither gradient component supports horizontal and vertical fades, with an optional second color.
+People make themes on ui.openpo.st (`apps/ui-site`), beside every component and the app's own pages with sample data. Basics sets the style, one brand color, background, fonts, corners and spacing; a brand color recolors links, selection and charts with it and moves to the nearest shade that can be read. Details sets single colors, text, shape and the look of each component, and offers only choices that can be seen. The app imports the result and assigns it. The Dither gradient component supports horizontal and vertical fades, with an optional second color.
 
 Custom Dither button recipes must meet the text and texture contrast ranges in every interaction state. Stored palettes remain available for editing when decorative contrast rules tighten; imports, saves, and publishing enforce the current range. Theme previews block interaction with `inert` so sample controls retain their normal appearance.
 
@@ -311,11 +311,11 @@ Custom Dither button recipes must meet the text and texture contrast ranges in e
 
 ### Inputs / Fields
 
-- **Style:** 36px standard height, medium corners, full input border, and a faint tonal fill.
+- **Style:** One size scale in `field-styles.ts`, where height, text, padding and corners belong together. `default` is 36px with 14px text and 12px padding, `sm` 32px with 14px and 10px, and `xs` 24px with 12px text, 6px padding and 5px corners for editor panels. `default` and `sm` line up with the Button of the same name. Touch screens get 44px and 16px text at every size. Choose with the `size` prop, never with height or text classes. Input, Select, NativeSelect, InputGroup and the colour field share the `--field*` border, fill and states.
 - **Focus:** Semantic border plus a visible 2px ring.
 - **Error / Disabled:** Error uses Failure Red border and ring; disabled controls retain legible text while clearly reducing emphasis.
 - **Implementation:** Use the shared Shadcn-svelte `Input`, `Textarea`, `Select`/`AppSelect`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, and related primitives in the app, public OpenPost Image Editor, and marketing tools. Native controls belong only inside those shared implementations.
-- **Authored colors:** Use the shared brand-aware `ColorPicker` for hex, RGB, and HSL color values. Keep canvas sampling, grading wheels, CSS color expressions, and provider-defined color categories in their specialized controls.
+- **Authored colors:** Use the shared brand-aware `ColorPicker`: one field for saturation and brightness, a hue strip, and exact hex, RGB, and HSL values. Keep canvas sampling, grading wheels, CSS color expressions, and provider-defined color categories in their specialized controls.
 - **Embedded editors:** When a parent surface owns the complete boundary, the shared `Textarea` may use `unstyled` so default field chrome does not leak into the editor. The text-and-thread composer and media alt-text overlay are intentional examples; ordinary forms keep the default treatment.
 
 ### Navigation

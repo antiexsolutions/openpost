@@ -149,7 +149,7 @@
 				<button
 					type="button"
 					disabled={locked}
-					class="min-w-0 rounded-[var(--editor-radius,5px)] border border-[var(--video-editor-border)] p-1 text-start text-[var(--video-editor-muted)] hover:border-[var(--video-editor-focus-border)] hover:text-[var(--video-editor-text)] focus-visible:outline-2 focus-visible:outline-[var(--video-editor-focus)] disabled:opacity-45 aria-pressed:border-[var(--video-editor-focus)] aria-pressed:text-[var(--video-editor-text)] aria-pressed:shadow-[inset_0_0_0_1px_var(--video-editor-focus)] [@media(pointer:coarse)]:min-h-11"
+					class="min-w-0 rounded-[var(--editor-radius,5px)] border border-field-border p-1 text-start text-[var(--video-editor-muted)] hover:border-[var(--video-editor-focus-border)] hover:text-[var(--video-editor-text)] focus-visible:outline-2 focus-visible:outline-[var(--video-editor-focus)] disabled:opacity-45 aria-pressed:border-[var(--video-editor-focus)] aria-pressed:text-[var(--video-editor-text)] aria-pressed:shadow-[inset_0_0_0_1px_var(--video-editor-focus)] [@media(pointer:coarse)]:min-h-11"
 					aria-pressed={activePreset === preset.id}
 					onclick={() => runStyle({ preset: preset.id })}
 				>
@@ -167,7 +167,7 @@
 		</div>
 
 		{#if variant === 'inspector'}
-			<ControlRow label={m.common_font()} disabled={locked} affordances={false}>
+			<ControlRow label={m.common_font()} disabled={locked}>
 				<div class="min-w-0 flex-1">
 					<EditorFontPicker
 						disabled={locked}
@@ -193,7 +193,7 @@
 				slider={false}
 				{...sizeGesture}
 			/>
-			<ControlRow label={m.brand_font_style()} disabled={locked} affordances={false}>
+			<ControlRow label={m.brand_font_style()} disabled={locked}>
 				{#each [{ key: 'bold', on: (primary.fontWeight ?? 600) >= 700, label: m.common_bold(), toggle: () => commitAll( { fontWeight: (primary.fontWeight ?? 600) >= 700 ? 600 : 700 } ) }, { key: 'italic', on: primary.fontStyle === 'italic', label: m.common_italic(), toggle: () => commitAll( { fontStyle: primary.fontStyle === 'italic' ? 'normal' : 'italic' } ) }, { key: 'underline', on: primary.underline === true, label: m.video_editor_text_underline(), toggle: () => commitAll( { underline: !primary.underline } ) }] as toggle (toggle.key)}
 					<Tip label={toggle.label}>
 						{#snippet trigger(props)}
@@ -201,7 +201,7 @@
 								{...props}
 								type="button"
 								disabled={locked}
-								class="h-[var(--editor-22,22px)] min-w-0 flex-1 truncate rounded-[var(--editor-radius,5px)] border border-[var(--video-editor-border)] px-1.5 text-xs text-[var(--video-editor-muted)] hover:bg-[var(--video-editor-control-hover)] focus-visible:outline-2 focus-visible:outline-[var(--video-editor-focus)] disabled:opacity-45 aria-pressed:bg-[var(--video-editor-selection)] aria-pressed:text-[var(--video-editor-selection-text)] [@media(pointer:coarse)]:h-11"
+								class="h-6 min-w-0 flex-1 truncate rounded-[var(--editor-radius,5px)] border border-field-border px-1.5 text-xs text-[var(--video-editor-muted)] hover:bg-[var(--video-editor-control-hover)] focus-visible:outline-2 focus-visible:outline-[var(--video-editor-focus)] disabled:opacity-45 aria-pressed:bg-[var(--video-editor-selection)] aria-pressed:text-[var(--video-editor-selection-text)] [@media(pointer:coarse)]:h-11"
 								class:font-bold={toggle.key === 'bold'}
 								class:italic={toggle.key === 'italic'}
 								class:underline={toggle.key === 'underline'}

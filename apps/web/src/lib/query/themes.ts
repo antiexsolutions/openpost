@@ -1,20 +1,20 @@
 import { m } from '#lib/paraglide/messages.js';
+import { queryOptions } from '@tanstack/svelte-query';
 import {
 	availableThemeQueryOptions,
 	availableThemesQueryOptions,
 	builtInThemesQueryOptions,
+	openPostWorkspaceKey,
 	organizationThemeQueryOptions,
 	organizationThemesQueryOptions,
 	organizationThemesInfiniteQueryOptions,
 	resolvedThemeQueryOptions,
-	themeAssetsQueryOptions,
-	themeRevisionsQueryOptions,
 	themeSettingsQueryOptions,
 	type ResolvedThemeScheme,
 	type ThemeQueryAPI
 } from '@openpost/query-catalog';
 import { client } from '#lib/api/client.ts';
-import { queryGET } from './transport';
+import { queryGET, queryTransportRequest } from './transport';
 
 type QueryTransport = Pick<typeof client, 'GET'>;
 
@@ -147,50 +147,6 @@ export function createThemeQueryAPI(transport: QueryTransport = client): ThemeQu
 					})
 			});
 			return data;
-		},
-		async listThemeRevisions(workspaceId, organizationId, themeId, cursor, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.load_failed_themes(),
-				request: (requestSignal) =>
-					transport.GET('/themes/{id}/revisions', {
-						params: {
-							path: { id: themeId },
-							query: themeLibraryQuery(organizationId, cursor)
-						},
-						signal: requestSignal
-					})
-			});
-			return data ?? { items: [], next_cursor: null };
-		},
-		async getThemeRevision(workspaceId, organizationId, themeId, revision, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.load_failed_themes(),
-				request: (requestSignal) =>
-					transport.GET('/themes/{id}/revisions/{revision}', {
-						params: {
-							path: { id: themeId, revision },
-							query: { organization_id: organizationId }
-						},
-						signal: requestSignal
-					})
-			});
-			return data;
-		},
-		async listThemeAssets(workspaceId, organizationId, cursor, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.load_failed_themes(),
-				request: (requestSignal) =>
-					transport.GET('/theme-assets', {
-						params: {
-							query: themeLibraryQuery(organizationId, cursor)
-						},
-						signal: requestSignal
-					})
-			});
-			return data ?? { items: [], next_cursor: null };
 		}
 	};
 }
@@ -223,19 +179,39 @@ export function themeAvailableThemeOptions(workspaceID: string, themeID: string,
 export function themeResolvedOptions(workspaceID: string, scheme: ResolvedThemeScheme) {
 	return resolvedThemeQueryOptions(themeQueryAPI, workspaceID, scheme);
 }
-export function themeSettingsOptions(workspaceID: string) {
-	return themeSettingsQueryOptions(themeQueryAPI, workspaceID);
-}
-export function themeRevisionsOptions(
+/**
+ * The fonts and pictures an organization already holds, by id, to show a theme before it is saved.
+ * One that cannot be read is left out: a preview without its font is still a preview.
+ */
+export function themeResourceFilesOptions(
 	workspaceID: string,
 	organizationID: string,
-	themeID: string,
-	cursor = ''
+	ids: string[]
 ) {
-	return themeRevisionsQueryOptions(themeQueryAPI, workspaceID, organizationID, themeID, cursor);
+	return queryOptions({
+		queryKey: openPostWorkspaceKey(workspaceID, 'themes', 'files', { organizationID, ids }),
+		queryFn: async ({ signal }) => {
+			const files = await Promise.all(
+				ids.map(async (id) => {
+					const { data } = await queryTransportRequest(signal, (requestSignal) =>
+						client.GET('/theme-assets/{id}/content', {
+							params: { path: { id }, query: { organization_id: organizationID } },
+							parseAs: 'blob',
+							signal: requestSignal
+						})
+					);
+					return data ? ([[id, data]] as const) : [];
+				})
+			);
+			return new Map(files.flat());
+		},
+		// A file never changes under its id.
+		staleTime: Infinity
+	});
 }
-export function themeAssetsOptions(workspaceID: string, organizationID: string, cursor = '') {
-	return themeAssetsQueryOptions(themeQueryAPI, workspaceID, organizationID, cursor);
+
+export function themeSettingsOptions(workspaceID: string) {
+	return themeSettingsQueryOptions(themeQueryAPI, workspaceID);
 }
 
 export function themeOrganizationThemesInfiniteOptions(

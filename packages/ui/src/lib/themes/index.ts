@@ -1,7 +1,6 @@
 export * from "./contracts.js";
 export * from "./bundled-fonts.js";
 export * from "./font-stage.js";
-export * from "./preview-document.js";
 export * from "./protected.js";
 export * from "./builtins.js";
 export * from "./runtime.js";
@@ -9,3 +8,5 @@ export * from "./validation.js";
 export * from "./icons/index.js";
 export * from "./resolve.js";
 export * from "./builder.js";
+export * from "./recolor.js";
+export * from "./transfer.js";

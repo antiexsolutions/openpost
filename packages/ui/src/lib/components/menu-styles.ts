@@ -12,7 +12,7 @@
  */
 
 const surface =
-  "z-50 min-w-36 animate-none! overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-sub-trigger]:focus:bg-foreground/10 **:data-[slot$=-sub-trigger]:data-open:bg-foreground/10";
+  "z-50 min-w-36 animate-none! overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-(--theme-shadow-popover) duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-sub-trigger]:focus:bg-foreground/10 **:data-[slot$=-sub-trigger]:data-open:bg-foreground/10";
 
 export const menuContentClass = {
   dropdown: `relative ${surface} max-h-(--bits-dropdown-menu-content-available-height)`,
@@ -25,7 +25,7 @@ export const menuContentClass = {
  * surface and rows; only placement and motion change.
  * It moves with transitions, never keyframes, so a finger can catch it halfway.
  */
-export const menuSheetContentClass = `${surface} fixed inset-x-0 bottom-0 max-h-[min(85dvh,40rem)] rounded-none rounded-t-xl border-x-0 border-b-0 px-2 pt-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg data-open:animate-none data-closed:animate-none transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-closed:pointer-events-none data-closed:duration-200 motion-safe:starting:transform-[translateY(100%)] motion-safe:data-closed:transform-[translateY(100%)] motion-reduce:starting:opacity-0 motion-reduce:data-closed:opacity-0`;
+export const menuSheetContentClass = `${surface} fixed inset-x-0 bottom-0 max-h-[min(85dvh,40rem)] rounded-none rounded-t-xl border-x-0 border-b-0 px-2 pt-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] data-open:animate-none data-closed:animate-none transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-closed:pointer-events-none data-closed:duration-200 motion-safe:starting:transform-[translateY(100%)] motion-safe:data-closed:transform-[translateY(100%)] motion-reduce:starting:opacity-0 motion-reduce:data-closed:opacity-0`;
 
 /** Sub-content height is capped by the same measured space as its parent. */
 export const menuSubContentClass = {
@@ -35,17 +35,17 @@ export const menuSubContentClass = {
 } as const;
 
 export const menuItemClass =
-  "relative flex min-h-7 [@media(pointer:coarse)]:min-h-11 cursor-default flex-wrap items-center gap-x-2 rounded-md px-2 py-1 text-xs/relaxed outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7.5 data-[variant=destructive]:text-action-destructive-foreground data-[variant=destructive]:focus:bg-action-destructive-hover data-[variant=destructive]:focus:text-action-destructive-foreground data-[variant=destructive]:*:[svg]:text-action-destructive-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-blocked:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
+  "relative flex min-h-7 [@media(pointer:coarse)]:min-h-11 cursor-default flex-wrap items-center gap-x-2 rounded-md px-2 py-1 text-(length:--app-text-ui)/5 outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7.5 data-[variant=destructive]:text-action-destructive-foreground data-[variant=destructive]:focus:bg-action-destructive-hover data-[variant=destructive]:focus:text-action-destructive-foreground data-[variant=destructive]:*:[svg]:text-action-destructive-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-blocked:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
 
 /** Checkbox and radio rows put their check at the inline end, like every other menu. */
 export const menuToggleItemClass =
-  "relative flex min-h-7 [@media(pointer:coarse)]:min-h-11 cursor-default items-center gap-2 rounded-md py-1 pe-8 ps-2 text-xs/relaxed outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7.5 data-disabled:pointer-events-none data-disabled:opacity-50 data-blocked:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
+  "relative flex min-h-7 [@media(pointer:coarse)]:min-h-11 cursor-default items-center gap-2 rounded-md py-1 pe-8 ps-2 text-(length:--app-text-ui)/5 outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7.5 data-disabled:pointer-events-none data-disabled:opacity-50 data-blocked:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
 
 export const menuToggleIndicatorClass =
   "pointer-events-none absolute end-2 flex items-center justify-center";
 
 export const menuSubTriggerClass =
-  "flex min-h-7 [@media(pointer:coarse)]:min-h-11 cursor-default items-center gap-2 rounded-md px-2 py-1 text-xs/relaxed outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7.5 data-open:bg-accent data-open:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
+  "flex min-h-7 [@media(pointer:coarse)]:min-h-11 cursor-default items-center gap-2 rounded-md px-2 py-1 text-(length:--app-text-ui)/5 outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7.5 data-open:bg-accent data-open:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
 
 /** Shortcuts sit in their own end column, at the label's size, in muted text. */
 export const menuShortcutClass =
