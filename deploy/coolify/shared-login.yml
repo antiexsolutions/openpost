@@ -1,0 +1,95 @@
+# OpenPost of this fork on Coolify: Postgres + OpenPost + a daily database backup, signed in with a login that
+# already runs elsewhere (such as the Casdoor of Brado). Upstream's own file is docker-compose.yml next to this one.
+# In Coolify: New > this repository > build pack Docker Compose > compose file /deploy/coolify/shared-login.yml.
+# The image comes from this fork's workflow "Suite image", which holds our own changes; nothing is built here.
+# How to add the app at the login: docs/coolify.md in the Brandkito repository.
+#
+# Never change after the first deploy, and keep a copy outside the server: SERVICE_PASSWORD_OPENPOSTDB and
+# SERVICE_HEX_64_OPENPOSTKEY (the connected social accounts are encrypted with it).
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: openpost
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_OPENPOSTDB}
+      POSTGRES_DB: openpost
+    volumes:
+      - openpost_db:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server of the very first start listens on the socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U openpost -d openpost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  openpost:
+    # To stay on one version or go back: ghcr.io/antiexsolutions/openpost:suite-<first 12 characters of a commit>.
+    image: ${OPENPOST_IMAGE:-ghcr.io/antiexsolutions/openpost:suite}
+    pull_policy: ${OPENPOST_PULL_POLICY:-always}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVICE_URL_OPENPOST_8080:
+      OPENPOST_PORT: "8080"
+      OPENPOST_APP_URL: ${SERVICE_URL_OPENPOST}
+      OPENPOST_DATABASE_URL: postgres://openpost:${SERVICE_PASSWORD_OPENPOSTDB}@db:5432/openpost?sslmode=disable
+      OPENPOST_JWT_SECRET: ${SERVICE_HEX_64_OPENPOSTJWT}
+      OPENPOST_ENCRYPTION_KEY: ${SERVICE_HEX_64_OPENPOSTKEY}
+      OPENPOST_STORAGE_DRIVER: local
+      OPENPOST_MEDIA_PATH: /data/media
+      # Coolify's proxy reaches the app over Docker's private networks; its word on the visitor's address counts.
+      OPENPOST_TRUSTED_PROXY_CIDRS: ${OPENPOST_TRUSTED_PROXY_CIDRS:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+      OPENPOST_DIAGNOSTICS_ENABLED: "false"
+      OPENPOST_UPDATE_CHECK_ENABLED: "false"
+      OPENPOST_FEEDBACK_ENABLED: "false"
+      # The shared login. The person with OWNER_EMAIL becomes the administrator.
+      OPENPOST_OIDC_ISSUER: ${OIDC_ISSUER:?}
+      OPENPOST_OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?}
+      OPENPOST_OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
+      OPENPOST_OIDC_NAME: ${OIDC_LABEL:-SSO}
+      OPENPOST_OIDC_JIT_ENABLED: "true"
+      OPENPOST_OIDC_BOOTSTRAP_ALLOWLIST: ${OWNER_EMAIL:?}
+      # The bar on top: the same values as in the other apps. Empty SUITE_APPS = no bar.
+      OPENPOST_SUITE_APPS: ${SUITE_APPS:-}
+      OPENPOST_SUITE_NAME: ${SUITE_NAME:-}
+      OPENPOST_SUITE_LOGO_URL: ${SUITE_LOGO_URL:-}
+      OPENPOST_SUITE_LOGOUT_URL: ${SUITE_LOGOUT_URL:-}
+    volumes:
+      - openpost_data:/data
+    expose:
+      - "8080"
+
+  # Daily copy of the database, one file for each weekday, so the last seven are kept. Uploaded files are not in it.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${SERVICE_PASSWORD_OPENPOSTDB}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        umask 077
+        while true; do
+          if pg_dump -h db -U openpost -d openpost -Fc -f /backups/openpost.tmp; then
+            mv /backups/openpost.tmp "/backups/openpost-$$(date -u +%a).dump"
+            echo "backup done"; sleep 86400
+          else
+            echo "backup FAILED, trying again in an hour; earlier copies are untouched"; sleep 3600
+          fi
+        done
+    volumes:
+      - openpost_backups:/backups
+
+volumes:
+  openpost_db:
+  openpost_data:
+  openpost_backups:

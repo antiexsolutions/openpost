@@ -6,7 +6,7 @@ name: Suite image
 on:
   push:
     branches: [main]
-    paths-ignore: ["CHANGELOG.md", "docs/**", "apps/docs/**", "apps/mobile/**"]
+    paths-ignore: ["CHANGELOG.md", "docs/**", "apps/docs/**", "apps/mobile/**", "deploy/coolify/**"]
   workflow_dispatch:
 
 permissions: {}
