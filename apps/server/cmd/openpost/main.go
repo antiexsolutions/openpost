@@ -1144,6 +1144,7 @@ func main() {
 		mcpOAuthHandler.SetIdentityService(identityService)
 		mcpOAuthHandler.SetExternalApplicationService(externalApplicationService)
 		mcpOAuthHandler.RegisterEchoRoutes(e)
+		registerSuiteRoutes(e, cfg.Suite, authService, sessionService)
 		updateChecksEnabled := cfg.Edition == config.EditionSelfHost && cfg.UpdateCheckEnabled
 		updateChecksDisabledReason := ""
 		if cfg.Edition != config.EditionSelfHost {

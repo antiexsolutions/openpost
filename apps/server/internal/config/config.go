@@ -18,6 +18,7 @@ import (
 	"github.com/openpost/backend/internal/legalpolicy"
 	"github.com/openpost/backend/internal/netguard"
 	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/suite"
 )
 
 type MastodonServerConfig struct {
@@ -143,8 +144,10 @@ type Config struct {
 	OIDCBootstrapAllowlist       []string
 	OIDCBreakGlassEmails         []string
 	OIDCNativeCallbackURL        string
-	GoogleAuthClientID           string
-	GoogleAuthClientSecret       string
+	// Suite lists the separate apps of the shared top bar; no apps means standalone.
+	Suite                  suite.Settings
+	GoogleAuthClientID     string
+	GoogleAuthClientSecret string
 
 	EmailVerificationRequired  bool
 	EmailProvider              string
@@ -385,6 +388,14 @@ func Load() *Config {
 		OIDCBootstrapAllowlist: parseStringList(getEnvDefault("OPENPOST_OIDC_BOOTSTRAP_ALLOWLIST", "")),
 		OIDCBreakGlassEmails:   parseStringList(getEnvDefault("OPENPOST_SSO_BREAK_GLASS_EMAILS", "")),
 		OIDCNativeCallbackURL:  strings.TrimSpace(getEnvDefault("OPENPOST_OIDC_NATIVE_CALLBACK_URL", "openpost://oidc/callback")),
+		Suite: suite.Settings{
+			Name:      getEnvDefault("OPENPOST_SUITE_NAME", ""),
+			Logo:      getEnvDefault("OPENPOST_SUITE_LOGO_URL", ""),
+			Self:      getEnvDefault("OPENPOST_SUITE_APP_ID", "openpost"),
+			Apps:      getEnvDefault("OPENPOST_SUITE_APPS", ""),
+			LogoutURL: strings.TrimSpace(getEnvDefault("OPENPOST_SUITE_LOGOUT_URL", "")),
+			ClientID:  getEnvDefault("OPENPOST_OIDC_CLIENT_ID", ""),
+		},
 		GoogleAuthClientID:     strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_ID", "")),
 		GoogleAuthClientSecret: getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_SECRET", ""),
 
